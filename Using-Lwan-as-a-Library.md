@@ -151,9 +151,9 @@ Let's write our own module. Something simple, just to wet our feet. Or,
 better yet, let's dissect the "redirect" module, built into Lwan. Add these
 lines to "minimal.conf", and restart the server:
 
-   redirect /elsewhere {
-       to = http://lwan.ws
-   }
+    redirect /elsewhere {
+        to = http://lwan.ws
+    }
 
 Restart the server and try opening http://127.0.0.1:8080/elsewhere. Notice
 your browser went to the Lwan website.
