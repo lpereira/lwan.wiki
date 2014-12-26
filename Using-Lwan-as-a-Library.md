@@ -1,4 +1,4 @@
-Instead of being a standalong web server, Lwan is built as a reusable
+Instead of being a standalone web server, Lwan is built as a reusable
 library that can be used by applications to expose an interface through
 HTTP.  Although possible, Lwan isn't intended to be used to embed a HTTP
 server into already-existing programs; minimal changes to the API are
