@@ -25,7 +25,7 @@ replies to requests is pretty easy to write.  Save this example as
 
     int main()
     {
-        lwan_t l;
+        struct lwan l;
         
         lwan_init(&l);
         lwan_main_loop(&l);
@@ -39,7 +39,7 @@ source tree, say "minimal", and add a CMakeLists.txt file with this content:
 
     add_executable(minimal minimal.c)
     target_link_libraries(minimal
-    	lwan-common
+    	lwan-static
     	dl
     	${ADDITIONAL_LIBRARIES})
 
@@ -91,8 +91,8 @@ Lwan calls dlopen(3) on itself to find handlers, and it couldn't find any
 exported symbol called "hello_world". Let's change this. Add this code to
 "minimal.c":
 
-    lwan_http_status_t hello_world(lwan_request_t *request __attribute__((unused)),
-                                   lwan_response_t *response,
+    static enum lwan_http_status hello_world(lwan_response_t *request __attribute__((unused)),
+                                   struct lwan_response *response,
                                    void *data __attribute__((unused))) {
         static const char message[] = "Hello, World!";
 
