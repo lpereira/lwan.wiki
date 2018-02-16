@@ -91,7 +91,7 @@ Lwan calls dlopen(3) on itself to find handlers, and it couldn't find any
 exported symbol called "hello_world". Let's change this. Add this code to
 "minimal.c":
 
-    static enum lwan_http_status hello_world(lwan_response *request __attribute__((unused)),
+    static enum lwan_http_status hello_world(struct lwan_request *request __attribute__((unused)),
                                    struct lwan_response *response,
                                    void *data __attribute__((unused))) {
         static const char message[] = "Hello, World!";
