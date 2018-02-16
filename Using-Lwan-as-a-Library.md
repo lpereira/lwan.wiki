@@ -54,6 +54,18 @@ as it'll pick up changes to the root CMakeLists.txt file automatically.
 Refer to the README.md file for build instructions if you haven't built Lwan
 before.
 
+***FIXME: following the procedure above results in linking errors:***
+
+        /tmp/ccP16mO3.ltrans1.ltrans.o: In function `parse_listener_prefix':
+        <artificial>:(.text+0x182c): undefined reference to `__start_lwan_module'
+        <artificial>:(.text+0x1833): undefined reference to `__stop_lwan_module'
+        <artificial>:(.text+0x1867): undefined reference to `__stop_lwan_module'
+        /tmp/ccP16mO3.ltrans1.ltrans.o: In function `setup_from_config':
+        <artificial>:(.text+0x1f6f): undefined reference to `__start_lwan_module'
+        <artificial>:(.text+0x1f76): undefined reference to `__stop_lwan_module'
+        <artificial>:(.text+0x1fa7): undefined reference to `__stop_lwan_module'
+        collect2: error: ld returned 1 exit status
+
 If you run this program, it'll print something like this (output may be
 different if built in Debug mode, or if your computer has a different number
 of CPU cores):
