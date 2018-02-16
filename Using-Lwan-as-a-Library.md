@@ -18,8 +18,7 @@ Let's start with a minimal example and grow it to use more of Lwan's
 infrastructure.
 
 A piece of code that sets up the HTTP server, awaits for connections, and
-replies to requests is pretty easy to write.  Save this example as
-"minimal.c":
+replies to requests is pretty easy to write:
 
     #include "lwan.h"
 
@@ -35,7 +34,7 @@ replies to requests is pretty easy to write.  Save this example as
     }
 
 The easiest way to build this program is to create a directory in the Lwan
-source tree, say "minimal", and add a CMakeLists.txt file with this content:
+source tree, say "minimal", add the example above as "minimal.c", and add a CMakeLists.txt file with this content:
 
     add_executable(minimal minimal.c)
     target_link_libraries(minimal
