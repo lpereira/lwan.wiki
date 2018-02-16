@@ -112,6 +112,13 @@ exported symbol called "hello_world". Let's change this. Add this code to
         return HTTP_OK;
     }
 
+***FIXME: linking the above example with fails:***
+
+    gcc -o hello hello.c -I lwan/src/lib/ -Llwan/build/src/lib/ -llwan
+    /tmp/cc4jC9OA.o: In function `hello_world':
+    hello.c:(.text+0x6d): undefined reference to `strbuf_set_static'
+    collect2: error: ld returned 1 exit status
+
 Rebuild and try running it again. Verify that it doesn't complain about a
 missing configuration file anymore, so something must have worked.  Try
 opening http://127.0.0.1:8080/hello on a browser.  You should get a plain
