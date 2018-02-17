@@ -38,8 +38,7 @@ source tree, say "minimal", add the example above as "minimal.c", and add a CMak
 
     add_executable(minimal minimal.c)
     target_link_libraries(minimal
-    	lwan-static
-    	dl
+    	${LWAN_COMMON_LIBS}
     	${ADDITIONAL_LIBRARIES})
 
 Add the following line to the CMakeLists.txt found in the root of the source
