@@ -20,18 +20,20 @@ infrastructure.
 A piece of code that sets up the HTTP server, awaits for connections, and
 replies to requests is pretty easy to write:
 
-    #include "lwan.h"
+```C
+#include "lwan.h"
 
-    int main()
-    {
-        struct lwan l;
+int main()
+{
+    struct lwan l;
         
-        lwan_init(&l);
-        lwan_main_loop(&l);
-        lwan_shutdown(&l);
+    lwan_init(&l);
+    lwan_main_loop(&l);
+    lwan_shutdown(&l);
         
-        return 0;
-    }
+    return 0;
+}
+```
 
 The easiest way to build this program is to create a directory in the Lwan
 source tree, say "minimal", add the example above as "minimal.c", and add a CMakeLists.txt file with this content:
@@ -89,15 +91,16 @@ Lwan calls dlopen(3) on itself to find handlers, and it couldn't find any
 exported symbol called "hello_world". Let's change this. Add this code to
 "minimal.c":
 
-    static enum lwan_http_status hello_world(struct lwan_request *request __attribute__((unused)),
-                                   struct lwan_response *response,
-                                   void *data __attribute__((unused))) {
-        static const char message[] = "Hello, World!";
+```C
+LWAN_HANDLER(hello_world)
+{
+    static const char message[] = "Hello, World!";
 
-        response->mime_type = "text/plain";
-        strbuf_set_static(response->buffer, message, sizeof(message) - 1);
-        return HTTP_OK;
-    }
+    response->mime_type = "text/plain";
+    strbuf_set_static(response->buffer, message, sizeof(message) - 1);
+    return HTTP_OK;
+}
+```
 
 Rebuild and try running it again. Verify that it doesn't complain about a
 missing configuration file anymore, so something must have worked.  Try
@@ -212,17 +215,19 @@ are not always required for that particular module. For instance, parsing
 the query string or checking the Range header isn't always required, so
 flags to perform these operations are not set. Possible flags are:
 
-    typedef enum {
-        HANDLER_PARSE_QUERY_STRING = 1<<0,
-        HANDLER_PARSE_IF_MODIFIED_SINCE = 1<<1,
-        HANDLER_PARSE_RANGE = 1<<2,   
-        HANDLER_PARSE_ACCEPT_ENCODING = 1<<3,
-        HANDLER_PARSE_POST_DATA = 1<<4,
-        HANDLER_MUST_AUTHORIZE = 1<<5,
-        HANDLER_REMOVE_LEADING_SLASH = 1<<6,
+```C
+typedef enum {
+    HANDLER_PARSE_QUERY_STRING = 1<<0,
+    HANDLER_PARSE_IF_MODIFIED_SINCE = 1<<1,
+    HANDLER_PARSE_RANGE = 1<<2,   
+    HANDLER_PARSE_ACCEPT_ENCODING = 1<<3,
+    HANDLER_PARSE_POST_DATA = 1<<4,
+    HANDLER_MUST_AUTHORIZE = 1<<5,
+    HANDLER_REMOVE_LEADING_SLASH = 1<<6,
 
-        HANDLER_PARSE_MASK = 1<<0 | 1<<1 | 1<<2 | 1<<3 | 1<<4
-    } lwan_handler_flags_t;
+    HANDLER_PARSE_MASK = 1<<0 | 1<<1 | 1<<2 | 1<<3 | 1<<4
+} lwan_handler_flags_t;
+```
 
 The special value HANDLER_PARSE_MASK is used on handlers, so all handlers
 will parse the query string, the If-Modified-Since header, the Range header,
@@ -252,12 +257,13 @@ be touched by the user -- everything should be considered private data. The
 context can be cast to any structure useful for your purposes. So, for
 instance:
 
-    struct deep_thought {
-        struct cache_entry_t base; /* must be the first element */
-        int answer;
-    };
+```C
+struct deep_thought {
+    struct cache_entry_t base; /* must be the first element */
+    int answer;
+};
 
-    struct cache_entry_t *calculate_answer(const char *key, void *context) {
+struct cache_entry_t *calculate_answer(const char *key, void *context) {
         struct deep_thought *dt = malloc(sizeof(*dt));
         if (!dt) return NULL;
         if (!strcmp(key, "about-life-universe-and-everything"))
@@ -265,25 +271,32 @@ instance:
 	else
 	    dt->answer = -1;
         return (struct cache_entry_t *)dt;
-    }
+}
+```
 
 The other callback has a type DestroyEntryCallback, and receives a struct
 cache_entry_t and a pointer to a context:
 
-    void destroy_answer(struct cache_entry_t *entry, void *context) {
-        free(entry);
-    }
+```C
+void destroy_answer(struct cache_entry_t *entry, void *context) {
+    free(entry);
+}
+```
 
 With these things defined, creating the cache is pretty simple:
 
+```C
     struct cache_t *cache = cache_create(calculate_answer, destroy_answer,
     		NULL, 15);
+```
 
 To obtain something from the cache, it is advisable to do so while within a
 coroutine (if obtaining an item from a request handler, that's always true):
 
+```C
     struct deep_thought *dt = (struct deep_thought *)cache_coro_get_and_ref_entry(
     	cache, request->conn->coro, "");
+```
 
 This will automatically unreference the cache entry when the coroutine is
 done, avoiding race conditions and ensuring the entry will be properly
