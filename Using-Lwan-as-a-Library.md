@@ -87,9 +87,9 @@ Let's try running the minimal example again and see what happens:
     Error on config file "minimal.conf", line 3: Could not find handler "hello_world".
     Aborted (core dumped)
 
-Lwan calls dlopen(3) on itself to find handlers, and it couldn't find any
-exported symbol called "hello_world". Let's change this. Add this code to
-"minimal.c":
+References to a handler in Lwan are stored in a special section in the executable
+file. To aid the declaration of one, the `LWAN_HANDLER()` macro can be used.  Add
+this code to "minimal.c":
 
 ```C
 LWAN_HANDLER(hello_world)
@@ -113,11 +113,11 @@ It's not always possible to use the automatic handler binding, though. For
 instance, the "data" parameter in the hello_world() function will always
 have a garbage value when hooking up a handler like this.
 
-To provide some valid data, one would declare an array of lwan_url_map_t
-type and call the lwan_set_url_map() function.  It's a pretty simple idiom,
+To provide some valid data, one would declare an array of `struct lwan_url_map`
+type and call the `lwan_set_url_map()` function.  It's a pretty simple idiom,
 which is better illustrated in the freegeoip sample application: there, only
-one handler, templated_output(), answers for three prefixes: "/json/",
-"/xml/", and "/csv/"; what changes between them is the data parameter, which
+one handler, `templated_output()`, answers for three prefixes: "/json/",
+"/xml/", and "/csv/"; what changes between them is the `data` parameter, which
 are pointers to compiled template instances for the different output formats
 supported by that sample application.
 
@@ -125,7 +125,7 @@ Go there take a look, I'll wait.
 
 All done? Good.
 
-You may have seen a call to the SERVE_FILES() macro, when answering to the
+You may have seen a call to the `SERVE_FILES()` macro, when answering to the
 "/" prefix.  This basically serves as a fallback: files will be served from
 a particular directory if none of the other prefixes matches.  If instead of
 declaring this fallback in the lwan_url_map_t array you'd like to declare in
